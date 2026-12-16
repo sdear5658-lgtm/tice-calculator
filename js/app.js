@@ -1328,11 +1328,11 @@
     ctx.textAlign = "center";
     ctx.fillStyle = "#0f172a";
     ctx.font = "800 21px PingFang SC, Microsoft YaHei, sans-serif";
-    ctx.fillText("体测智算 Pro · 出品：【你的小红书昵称】 · 2014修订国标大学组", W / 2, 1452);
+    ctx.fillText("体测智算 Pro · 出品：sun / dear sun · 2014修订国标大学组", W / 2, 1452);
 
     ctx.fillStyle = "#0369a1";
     ctx.font = "700 19px PingFang SC, Microsoft YaHei, sans-serif";
-    ctx.fillText("小红书搜【你的小红书昵称】或闲鱼搜【高校体委体测算分神器】获取同款算分工具与解锁口令", W / 2, 1490);
+    ctx.fillText("小红书搜【sun】或闲鱼搜【dear sun】获取同款算分工具与解锁口令", W / 2, 1490);
     ctx.textAlign = "left";
 
     var dataUrl = canvas.toDataURL("image/png");
