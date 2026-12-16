@@ -94,6 +94,78 @@
     return { bg: "#fff1f2", text: "#e11d48" };
   }
 
+  var toastTimer = null;
+  function showToast(message, isError) {
+    var toast = $("toastBanner");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.toggle("is-error", Boolean(isError));
+    toast.classList.remove("is-hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toast.classList.add("is-hidden");
+    }, 3200);
+  }
+
+  function syncExecCommandCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "0";
+      ta.style.left = "0";
+      ta.style.width = "2px";
+      ta.style.height = "2px";
+      ta.style.opacity = "0";
+      ta.style.fontSize = "16px";
+      document.body.appendChild(ta);
+
+      ta.focus();
+      ta.select();
+      if (typeof ta.setSelectionRange === "function") {
+        ta.setSelectionRange(0, ta.value.length);
+      }
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyTextToClipboard(text) {
+    if (syncExecCommandCopy(text)) {
+      return Promise.resolve();
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+      return new Promise(function (resolve, reject) {
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (!settled) {
+            settled = true;
+            reject(new Error("clipboard timeout"));
+          }
+        }, 500);
+
+        navigator.clipboard.writeText(text).then(function () {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve();
+          }
+        }, function (err) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          }
+        });
+      });
+    }
+    return Promise.reject(new Error("copy not supported"));
+  }
+
   /* ==================== 1. 顶部授权状态 & Tab 切换 ==================== */
   function updateLicenseUI() {
     var btn = $("licenseBadgeBtn");
@@ -1020,11 +1092,11 @@
   function renderClassPoster() {
     var stats = state.batchStats;
     var records = state.batchActiveRecords;
-    if (!stats || records.length === 0) return;
+    if (!stats || records.length === 0) return "";
 
     var canvas = $("posterCanvas");
     var W = 1080;
-    var H = 1520;
+    var H = 1560;
     canvas.width = W;
     canvas.height = H;
     var ctx = canvas.getContext("2d");
@@ -1248,12 +1320,27 @@
       ctx.fillText("建议集中加练该项（当前均分 " + stats.weakestItem.avgBaseScore.toFixed(1) + "）", 582, 1326);
     }
 
-    // 底部工具水印
-    ctx.fillStyle = "#64748b";
-    ctx.font = "600 20px PingFang SC, Microsoft YaHei, sans-serif";
+    // 底部工具水印与品牌引流署名
+    drawPosterRoundRect(ctx, 64, 1414, 952, 108, 18);
+    ctx.fillStyle = "#e6eff8";
+    ctx.fill();
+
     ctx.textAlign = "center";
-    ctx.fillText("体测智算 Pro · 高校体测成绩一键核算与可视化看板（2014修订国标大学组）", W / 2, 1456);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 21px PingFang SC, Microsoft YaHei, sans-serif";
+    ctx.fillText("体测智算 Pro · 出品：【你的小红书昵称】 · 2014修订国标大学组", W / 2, 1452);
+
+    ctx.fillStyle = "#0369a1";
+    ctx.font = "700 19px PingFang SC, Microsoft YaHei, sans-serif";
+    ctx.fillText("小红书搜【你的小红书昵称】或闲鱼搜【高校体委体测算分神器】获取同款算分工具与解锁口令", W / 2, 1490);
     ctx.textAlign = "left";
+
+    var dataUrl = canvas.toDataURL("image/png");
+    var previewImg = $("posterPreviewImg");
+    if (previewImg) {
+      previewImg.src = dataUrl;
+    }
+    return dataUrl;
   }
 
   /* ==================== 9. 事件绑定与初始化 ==================== */
@@ -1288,6 +1375,32 @@
         state.pendingActionAfterUnlock = null;
         openUnlockModal();
       }
+    });
+
+    $("btnCopyTsv").addEventListener("click", function () {
+      if (!state.batchActiveRecords || state.batchActiveRecords.length === 0) {
+        showToast("暂无可复制的成绩数据，请先粘贴并核算。", true);
+        return;
+      }
+      var tsvText = Calc.buildTsvText(state.batchActiveRecords);
+      var btn = $("btnCopyTsv");
+      var labelSpan = btn.querySelector("span");
+      copyTextToClipboard(tsvText)
+        .then(function () {
+          var suffix = state.isFreeTruncated
+            ? "（当前为免费预览前 " + state.batchActiveRecords.length + " 人）"
+            : "";
+          showToast("已复制全班 " + state.batchActiveRecords.length + " 人制表符成绩文本，可直接粘贴至 Excel 或微信！" + suffix);
+          if (labelSpan) {
+            labelSpan.textContent = "已复制到剪贴板 ✓";
+            setTimeout(function () {
+              labelSpan.textContent = "一键复制全班成绩文本";
+            }, 2200);
+          }
+        })
+        .catch(function () {
+          showToast("自动复制受限，请尝试使用标准 CSV 导出或长按表格复制。", true);
+        });
     });
 
     $("btnExportCsv").addEventListener("click", function () {
@@ -1358,14 +1471,15 @@
     });
     $("btnRegeneratePoster").addEventListener("click", renderClassPoster);
     $("btnDownloadPoster").addEventListener("click", function () {
-      renderClassPoster();
-      var url = $("posterCanvas").toDataURL("image/png");
+      var url = renderClassPoster();
+      if (!url) return;
       var a = document.createElement("a");
       a.href = url;
       a.download = "班级体测大数据战报_" + new Date().toISOString().slice(0, 10) + ".png";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      showToast("已触发高清 PNG 战报下载（微信内可长按预览图保存）");
     });
     $("btnClosePosterModal").addEventListener("click", function () {
       $("posterModal").classList.add("is-hidden");

@@ -851,6 +851,47 @@
     return "\uFEFF" + rows.join("\r\n");
   }
 
+  function sanitizeTsvCell(val) {
+    if (val === null || val === undefined) return "";
+    return String(val).replace(/[\t\r\n]+/g, " ").trim();
+  }
+
+  /**
+   * 生成制表符分隔(TSV)的全班成绩文本，方便一键复制粘贴进 Excel 或微信
+   */
+  function buildTsvText(results) {
+    var headers = [
+      "学号", "姓名", "性别", "年级", "身高(cm)", "体重(kg)",
+      "BMI", "肺活量(ml)", "50米(s)", "坐位体前屈(cm)", "立定跳远(cm)",
+      "引体/仰卧(次)", "1000米/800米", "标准分", "附加分", "最终总分", "等级"
+    ];
+    var lines = [headers.join("\t")];
+    for (var i = 0; i < results.length; i++) {
+      var r = results[i];
+      var row = [
+        r.studentId,
+        r.name,
+        r.genderText,
+        r.gradeText,
+        r.heightCm,
+        r.weightKg,
+        r.items.bmi.rawValue.toFixed(1) + "(" + r.items.bmi.statusLabel + ")",
+        r.raw.vitalCapacity,
+        r.raw.run50,
+        r.raw.sitAndReach,
+        r.raw.standingLongJump,
+        r.raw.strength,
+        r.raw.enduranceDisplay,
+        r.standardScore,
+        r.bonusScore,
+        r.totalScore.toFixed(1),
+        r.gradeLabel
+      ];
+      lines.push(row.map(sanitizeTsvCell).join("\t"));
+    }
+    return lines.join("\n");
+  }
+
   var FitnessCalculator = {
     ITEM_ORDER: ITEM_ORDER,
     ITEM_NAMES: ITEM_NAMES,
@@ -864,7 +905,8 @@
     calculateStudentScore: calculateStudentScore,
     parseBatchText: parseBatchText,
     computeClassStats: computeClassStats,
-    buildCsvContent: buildCsvContent
+    buildCsvContent: buildCsvContent,
+    buildTsvText: buildTsvText
   };
 
   globalScope.FitnessCalculator = FitnessCalculator;

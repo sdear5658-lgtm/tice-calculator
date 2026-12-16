@@ -1643,7 +1643,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 }
 
 .unlock-perks {
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   padding: 12px 14px;
   list-style: none;
   background: #f8fafc;
@@ -1654,6 +1654,39 @@ input[type="range"]::-webkit-slider-thumb:hover {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.unlock-guide-card {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 100%);
+  border: 1px solid #7dd3fc;
+  border-left: 4px solid var(--brand-blue);
+}
+
+.unlock-guide-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-gradient);
+  color: #ffffff;
+  margin-bottom: 6px;
+}
+
+.unlock-guide-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: #0c4a6e;
+  font-weight: 600;
+}
+
+.unlock-guide-text strong {
+  color: #047857;
+  font-weight: 800;
 }
 
 .unlock-input-group {
@@ -1750,11 +1783,54 @@ input[type="range"]::-webkit-slider-thumb:hover {
   justify-content: center;
 }
 
-.poster-preview-wrap canvas {
+.poster-preview-wrap canvas,
+.poster-preview-img {
   max-width: 100%;
   height: auto !important;
+  display: block;
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  -webkit-touch-callout: default;
+  user-select: none;
+}
+
+.wechat-save-tip {
+  margin: 12px 0 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+/* ================= 全局 Toast 提示 ================= */
+.toast-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 220;
+  max-width: calc(100vw - 32px);
+  padding: 11px 20px;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 23, 42, 0.94);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+  text-align: center;
+  animation: toastSlideUp 0.2s ease;
+}
+
+.toast-banner.is-error {
+  background: #be123c;
+}
+
+@keyframes toastSlideUp {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
 }
 
 /* ================= 页脚 ================= */
