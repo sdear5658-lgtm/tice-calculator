@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>体测智算 Pro · 高校体测成绩一键核算与可视化看板</title>
+  <meta name="description" content="依据《国家学生体质健康标准（2014年修订）》大学组打造：支持单人实时自测、Excel/微信接龙批量核算、防纠纷单项明细查漏与班级战报海报生成。" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <!-- 顶部导航栏 -->
+  <header class="top-nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-title">体测智算 Pro</span>
+            <span class="brand-badge">国标 2014 大学组</span>
+          </div>
+          <p class="brand-subtitle">高校体测成绩一键核算与可视化看板</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" id="licenseBadgeBtn" class="license-pill is-free" title="点击查看或激活全班无限版">
+          <span class="license-dot"></span>
+          <span id="licenseBadgeText">免费版（限10人/次）· 解锁无限版</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero 与双模式切换 -->
+    <section class="hero-bar">
+      <div class="hero-copy">
+        <h1>精准算分、防纠纷明细、班级战报一步到位</h1>
+        <p>内置大一大二 / 大三大四男女四套国标阶梯及附加分规则，支持离线打开即用。</p>
+      </div>
+
+      <div class="mode-switcher" role="tablist" aria-label="核算模式切换">
+        <button type="button" id="tabBtnSingle" class="mode-tab is-active" role="tab" aria-selected="true" data-tab="single">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+          <span>单人快速自测</span>
+        </button>
+        <button type="button" id="tabBtnBatch" class="mode-tab" role="tab" aria-selected="false" data-tab="batch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>班级批量核算</span>
+          <span class="tab-tag">支持看板与战报</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= TAB 1: 单人快速自测 ================= -->
+    <section id="panelSingle" class="tab-panel is-active" role="tabpanel" aria-labelledby="tabBtnSingle">
+      <div class="single-grid">
+        <!-- 左侧参数滑块与输入框 -->
+        <div class="card single-input-card">
+          <div class="card-header">
+            <div>
+              <h2>个人体测数据输入</h2>
+              <p class="card-desc">拖动滑块或直接输入成绩，右侧实时计算（永久免费不限次）</p>
+            </div>
+            <div class="preset-btns">
+              <button type="button" class="btn btn-ghost btn-xs" id="btnSinglePresetPass">及格参考</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="btnSinglePresetGood">良好模板</button>
+              <button type="button" class="btn btn-soft btn-xs" id="btnSinglePresetTop">满分冲刺</button>
+            </div>
+          </div>
+
+          <div class="selector-row">
+            <div class="selector-group">
+              <label class="field-label">性别</label>
+              <div class="segmented" id="singleGenderGroup">
+                <button type="button" class="seg-btn is-active" data-gender="male">男生</button>
+                <button type="button" class="seg-btn" data-gender="female">女生</button>
+              </div>
+            </div>
+            <div class="selector-group">
+              <label class="field-label">年级</label>
+              <div class="segmented" id="singleGradeGroup">
+                <button type="button" class="seg-btn is-active" data-grade="1">大一</button>
+                <button type="button" class="seg-btn" data-grade="2">大二</button>
+                <button type="button" class="seg-btn" data-grade="3">大三</button>
+                <button type="button" class="seg-btn" data-grade="4">大四</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="single-fields">
+            <!-- 身高体重同行 -->
+            <div class="dual-field-box">
+              <div class="metric-control">
+                <div class="metric-top">
+                  <label for="sHeightInput">身高 (cm)</label>
+                  <div class="input-with-unit">
+                    <input type="number" id="sHeightInput" min="130" max="220" step="0.5" value="175" />
+                    <span>cm</span>
+                  </div>
+                </div>
+                <input type="range" id="sHeightRange" min="145" max="205" step="0.5" value="175" />
+              </div>
+
+              <div class="metric-control">
+                <div class="metric-top">
+                  <label for="sWeightInput">体重 (kg)</label>
+                  <div class="input-with-unit">
+                    <input type="number" id="sWeightInput" min="35" max="150" step="0.5" value="65" />
+                    <span>kg</span>
+                  </div>
+                </div>
+                <input type="range" id="sWeightRange" min="40" max="115" step="0.5" value="65" />
+              </div>
+
+              <div class="bmi-inline-banner" id="singleBmiPreview">
+                实时 BMI：<strong>21.2</strong> · 正常（100分）
+              </div>
+            </div>
+
+            <!-- 肺活量 -->
+            <div class="metric-control">
+              <div class="metric-top">
+                <label for="sVcInput">肺活量 <span class="weight-pill">15%</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="sVcInput" min="1000" max="8000" step="10" value="4400" />
+                  <span>ml</span>
+                </div>
+              </div>
+              <input type="range" id="sVcRange" min="1500" max="6000" step="10" value="4400" />
+            </div>
+
+            <!-- 50米跑 -->
+            <div class="metric-control">
+              <div class="metric-top">
+                <label for="sRun50Input">50米跑 <span class="weight-pill">20%</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="sRun50Input" min="5.0" max="15.0" step="0.1" value="7.1" />
+                  <span>秒</span>
+                </div>
+              </div>
+              <input type="range" id="sRun50Range" min="6.0" max="12.0" step="0.1" value="7.1" />
+            </div>
+
+            <!-- 坐位体前屈 -->
+            <div class="metric-control">
+              <div class="metric-top">
+                <label for="sSitInput">坐位体前屈 <span class="weight-pill">10%</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="sSitInput" min="-15" max="40" step="0.1" value="18.0" />
+                  <span>cm</span>
+                </div>
+              </div>
+              <input type="range" id="sSitRange" min="-5" max="30" step="0.1" value="18.0" />
+            </div>
+
+            <!-- 立定跳远 -->
+            <div class="metric-control">
+              <div class="metric-top">
+                <label for="sJumpInput">立定跳远 <span class="weight-pill">10%</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="sJumpInput" min="100" max="320" step="1" value="250" />
+                  <span>cm</span>
+                </div>
+              </div>
+              <input type="range" id="sJumpRange" min="120" max="300" step="1" value="250" />
+            </div>
+
+            <!-- 力量：引体向上 / 仰卧起坐 -->
+            <div class="metric-control">
+              <div class="metric-top">
+                <label for="sStrengthInput" id="sStrengthLabel">引体向上 <span class="weight-pill">10% + 附加</span></label>
+                <div class="input-with-unit">
+                  <input type="number" id="sStrengthInput" min="0" max="100" step="1" value="15" />
+                  <span>次</span>
+                </div>
+              </div>
+              <input type="range" id="sStrengthRange" min="0" max="35" step="1" value="15" />
+            </div>
+
+            <!-- 耐力：1000米 / 800米 -->
+            <div class="metric-control">
+              <div class="metric-top">
+                <label for="sEnduranceInput" id="sEnduranceLabel">1000米跑 <span class="weight-pill">20% + 附加</span></label>
+                <div class="input-with-unit input-time">
+                  <input type="text" id="sEnduranceInput" value="3'40&quot;" placeholder="如 3'38&quot; / 3:52 / 220" />
+                  <span id="sEnduranceSecTag">220s</span>
+                </div>
+              </div>
+              <input type="range" id="sEnduranceRange" min="145" max="390" step="1" value="220" />
+              <p class="field-hint">支持直接输入 <code>3'38"</code>、<code>3:52</code>、<code>4分15秒</code> 或纯秒数 <code>245</code></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧实时结果看板 -->
+        <div class="single-result-col">
+          <div class="card score-hero-card">
+            <div class="score-hero-top">
+              <div>
+                <span class="group-chip" id="singleGroupBadge">适用标准：大一大二男</span>
+                <div class="score-big-row">
+                  <span class="score-big-num" id="singleTotalScore">86.0</span>
+                  <span class="score-max">/ 120</span>
+                  <span class="grade-badge grade-good" id="singleGradeBadge">良好</span>
+                </div>
+                <p class="score-gap-tip" id="singleOverallGap">距「优秀」(90.0分) 还差 4.0 分</p>
+              </div>
+              <div class="score-sub-stats">
+                <div class="sub-stat-box">
+                  <span class="sub-stat-label">标准分 (100)</span>
+                  <strong class="sub-stat-val" id="singleStandardScore">86.0</strong>
+                </div>
+                <div class="sub-stat-box is-bonus">
+                  <span class="sub-stat-label">附加分 (20)</span>
+                  <strong class="sub-stat-val" id="singleBonusScore">+0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="score-progress-track" aria-hidden="true">
+              <div class="score-progress-fill" id="singleScoreBar" style="width: 71.6%"></div>
+              <span class="threshold-mark" style="left: 50%;" title="及格线 60分">60</span>
+              <span class="threshold-mark" style="left: 66.67%;" title="良好线 80分">80</span>
+              <span class="threshold-mark" style="left: 75%;" title="优秀线 90分">90</span>
+              <span class="threshold-mark" style="left: 83.33%;" title="标准满分 100分">100</span>
+            </div>
+
+            <div class="score-hero-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSingleOpenDetail">
+                查看防纠纷完整明细单
+              </button>
+            </div>
+          </div>
+
+          <div class="card single-breakdown-card">
+            <div class="card-header compact">
+              <h3>7 项得分明细与提分差距</h3>
+              <span class="muted-note">实时联动更新</span>
+            </div>
+            <div id="singleBreakdownList" class="breakdown-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: 班级批量核算 ================= -->
+    <section id="panelBatch" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnBatch">
+      <!-- 批量录入区 -->
+      <div class="card batch-input-card">
+        <div class="card-header">
+          <div>
+            <h2>班级体测成绩批量导入与核算</h2>
+            <p class="card-desc">
+              直接从 <strong>Excel 表格</strong> 或 <strong>微信接龙</strong> 复制粘贴，自动识别 Tab / 空格 / 逗号分隔，兼容 <code>3'38"</code>、<code>3:52</code>、<code>4分15秒</code>、<code>245</code> 等多格式时间。
+            </p>
+          </div>
+          <div class="batch-cta-group">
+            <button type="button" id="btnFillDemo" class="btn btn-accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>一键填入 25 人演示数据</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="format-guide">
+          <span class="format-tag">标准列序</span>
+          <code>学号 &nbsp; 姓名 &nbsp; 性别 &nbsp; 年级 &nbsp; 身高(cm) &nbsp; 体重(kg) &nbsp; 肺活量 &nbsp; 50米 &nbsp; 坐位体前屈 &nbsp; 立定跳远 &nbsp; 引体/仰卧 &nbsp; 1000米/800米</code>
+        </div>
+
+        <div class="textarea-wrap">
+          <textarea
+            id="batchTextarea"
+            rows="7"
+            spellcheck="false"
+            placeholder="请在此粘贴全班体测数据（每行一名学生），或点击上方「一键填入 25 人演示数据」立即体验..."
+          ></textarea>
+          <div class="textarea-footer">
+            <div class="line-counter" id="batchLineCounter">当前已输入 0 行数据</div>
+            <div class="batch-action-btns">
+              <button type="button" id="btnClearBatch" class="btn btn-ghost">清空内容</button>
+              <button type="button" id="btnRunBatch" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>一键核算全班成绩</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 解析错误提示 -->
+        <div id="batchErrorBox" class="alert-box is-hidden"></div>
+        <!-- 免费版截断提示条 -->
+        <div id="freeLimitBanner" class="limit-banner is-hidden">
+          <div class="limit-banner-left">
+            <span class="limit-pill">免费体验预览</span>
+            <span id="freeLimitBannerText">当前共识别 25 名学生，免费版仅展示前 10 人核算结果。</span>
+          </div>
+          <button type="button" id="btnBannerUnlock" class="btn btn-accent btn-sm">输入口令解锁全班</button>
+        </div>
+      </div>
+
+      <!-- 空状态引导 -->
+      <div id="batchEmptyState" class="card empty-state-card">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <path d="M8 17v-5M12 17V7M16 17v-3"/>
+          </svg>
+        </div>
+        <h3>等待录入班级体测数据</h3>
+        <p>粘贴 Excel/微信接龙数据后点击核算，或直接点击上方「一键填入 25 人演示数据」体验可视化看板与战报生成。</p>
+      </div>
+
+      <!-- 数据可视化看板与成绩表区（有数据时展示） -->
+      <div id="batchDashboardSection" class="dashboard-section is-hidden">
+        <!-- 顶部工具栏 -->
+        <div class="dashboard-toolbar">
+          <div class="toolbar-title">
+            <h2>班级体测数据可视化看板</h2>
+            <span id="dashboardScopeBadge" class="scope-badge">共 25 人</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btnGeneratePoster" class="btn btn-outline-accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              <span>生成班级体测战报图</span>
+            </button>
+            <button type="button" id="btnExportCsv" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>一键导出标准 CSV/Excel 成绩单</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4个核心 KPI 卡片 -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">核算总人数</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value" id="kpiTotalCount">0</strong>
+              <span class="kpi-unit">人</span>
+            </div>
+            <p class="kpi-sub" id="kpiGenderSub">男生 0 · 女生 0</p>
+          </div>
+
+          <div class="card kpi-card">
+            <span class="kpi-label">班级平均总分</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value text-blue" id="kpiAvgScore">0.0</strong>
+              <span class="kpi-unit">分</span>
+            </div>
+            <p class="kpi-sub" id="kpiMinMaxSub">最高 0.0 · 最低 0.0</p>
+          </div>
+
+          <div class="card kpi-card">
+            <span class="kpi-label">体测优秀率 (≥90)</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value text-emerald" id="kpiExcellentRate">0.0%</strong>
+            </div>
+            <p class="kpi-sub" id="kpiExcellentSub">优秀 0 人 · 良好 0 人</p>
+          </div>
+
+          <div class="card kpi-card">
+            <span class="kpi-label">综合及格率 (≥60)</span>
+            <div class="kpi-value-row">
+              <strong class="kpi-value text-teal" id="kpiPassRate">0.0%</strong>
+            </div>
+            <p class="kpi-sub" id="kpiFailSub">及格以上 0 人 · 不及格 0 人</p>
+          </div>
+        </div>
+
+        <!-- 双图可视化区 -->
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <div>
+                <h3>体测等级分布环形图</h3>
+                <p class="card-desc">优秀(≥90) · 良好(80-89.9) · 及格(60-79.9) · 不及格(&lt;60)</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="gradeDonutCanvas"></canvas>
+              <div id="chartTooltipDonut" class="chart-tooltip is-hidden"></div>
+            </div>
+            <div id="donutLegend" class="donut-legend"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header compact">
+              <div>
+                <h3>各单项平均得分率对比柱状图</h3>
+                <p class="card-desc" id="barChartInsight">悬停柱条查看班级单项均分与及格率</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="itemBarCanvas"></canvas>
+              <div id="chartTooltipBar" class="chart-tooltip is-hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 班级成绩明细表 -->
+        <div class="card table-card">
+          <div class="table-toolbar">
+            <div class="table-title-group">
+              <h3>学生成绩核算明细表</h3>
+              <span class="table-tip">点击任意学生行，打开「防纠纷个人得分明细单」</span>
+            </div>
+            <div class="table-filters">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="tableSearchInput" placeholder="搜索学号或姓名..." />
+              </div>
+
+              <div class="filter-pills" id="tableFilterGroup">
+                <button type="button" class="filter-pill is-active" data-filter="all">全部</button>
+                <button type="button" class="filter-pill" data-filter="优秀">优秀</button>
+                <button type="button" class="filter-pill" data-filter="及格以上">及格以上</button>
+                <button type="button" class="filter-pill is-danger-pill" data-filter="不及格">仅看不及格</button>
+              </div>
+
+              <select id="tableSortSelect" class="sort-select" aria-label="排序方式">
+                <option value="default">按录入顺序</option>
+                <option value="desc">总分从高到低</option>
+                <option value="asc">总分从低到高</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="results-table" id="resultsTable">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>学号</th>
+                  <th>姓名</th>
+                  <th>组别</th>
+                  <th>BMI (分)</th>
+                  <th>肺活量</th>
+                  <th>50米</th>
+                  <th>体前屈</th>
+                  <th>跳远</th>
+                  <th>引体/仰卧</th>
+                  <th>长跑</th>
+                  <th>标准分</th>
+                  <th>附加分</th>
+                  <th class="sortable-th" id="thSortScore">最终总分 ↕</th>
+                  <th>等级</th>
+                  <th>明细</th>
+                </tr>
+              </thead>
+              <tbody id="resultsTableBody"></tbody>
+            </table>
+          </div>
+          <div id="tableEmptyFilter" class="table-empty-filter is-hidden">
+            当前筛选条件下暂无匹配学生
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>依据《国家学生体质健康标准（2014年修订）》大学组官方阶梯与加分细则构建</span>
+      <span>纯本地浏览器计算 · 成绩数据不上传服务器</span>
+    </div>
+  </footer>
+
+  <!-- ================= 弹窗 1：防纠纷个人得分明细抽屉 ================= -->
+  <div id="detailModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <span class="group-chip" id="detailGroupChip">大一大二男</span>
+          <h2 id="detailModalTitle">个人体测得分明细单</h2>
+          <p class="drawer-subtitle" id="detailStudentMeta">学号 -- · 身高 -- cm · 体重 -- kg</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseDetailModal" aria-label="关闭明细弹窗">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="detail-summary-strip">
+          <div class="detail-sum-item">
+            <span>标准分 (满分100)</span>
+            <strong id="detailStdScore">0.0</strong>
+          </div>
+          <div class="detail-sum-item">
+            <span>附加分 (上限20)</span>
+            <strong id="detailBonusScore" class="text-emerald">+0</strong>
+          </div>
+          <div class="detail-sum-item is-highlight">
+            <span>最终总分</span>
+            <strong id="detailTotalScore">0.0</strong>
+          </div>
+          <div class="detail-sum-item">
+            <span>评定等级</span>
+            <span id="detailGradeBadge" class="grade-badge">良好</span>
+          </div>
+        </div>
+
+        <div class="detail-overall-gap" id="detailOverallGap"></div>
+
+        <div id="detailItemsContainer" class="detail-items-grid"></div>
+
+        <div class="formula-note">
+          <strong>算分依据说明（防纠纷核对）：</strong>
+          总分 = ∑(各单项基准得分 × 权重) + 附加分，结果保留 1 位小数评定等级（优秀 ≥90.0、良好 80.0~89.9、及格 60.0~79.9、不及格 &lt;60.0）。附加分仅针对男引体/1000米、女仰卧/800米超出 100 分部分计分，单项上限 +10 分，合计上限 +20 分。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 2：口令解锁无限版 ================= -->
+  <div id="unlockModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+    <div class="dialog-panel">
+      <button type="button" class="modal-close-btn" id="btnCloseUnlockModal" aria-label="关闭解锁弹窗">&times;</button>
+      <div class="unlock-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2 id="unlockModalTitle">解锁全班无限版</h2>
+      <p id="unlockReasonText" class="dialog-desc">
+        免费版支持单人无限自测与最多 10 人班级批量体验。输入兑换口令，立即解锁全班无限人数核算与标准 Excel/CSV 导出！
+      </p>
+
+      <ul class="unlock-perks">
+        <li>✓ 解除 10 人限制，支持百人级大班 / 学院一键核算</li>
+        <li>✓ 导出带 UTF-8 BOM 的标准 CSV 成绩单（Excel 打开不乱码）</li>
+        <li>✓ 一次兑换写入本地缓存，当前浏览器永久有效</li>
+      </ul>
+
+      <form id="unlockForm" class="unlock-form" novalidate>
+        <div class="unlock-input-group">
+          <input
+            type="text"
+            id="unlockCodeInput"
+            placeholder="请输入兑换口令（不区分大小写）"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-primary">立即解锁</button>
+        </div>
+        <p id="unlockFeedback" class="unlock-feedback" aria-live="polite"></p>
+      </form>
+
+      <div class="dialog-footer-actions">
+        <button type="button" id="btnKeepFreeTrial" class="btn btn-ghost btn-sm">暂不解锁，仅体验前 10 人</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 弹窗 3：班级体测战报长图预览 ================= -->
+  <div id="posterModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="dialog-panel poster-dialog">
+      <div class="poster-dialog-header">
+        <div>
+          <h2 id="posterModalTitle">班级体测战报高清长图</h2>
+          <p class="card-desc">一键保存高清 PNG，适合体委发班级群通知或社交平台分享</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePosterModal" aria-label="关闭战报弹窗">&times;</button>
+      </div>
+
+      <div class="poster-controls">
+        <label for="posterClassTitleInput">战报标题：</label>
+        <input type="text" id="posterClassTitleInput" value="2026秋季高校班级体测大数据战报" maxlength="28" />
+        <button type="button" id="btnRegeneratePoster" class="btn btn-soft btn-sm">刷新战报</button>
+        <button type="button" id="btnDownloadPoster" class="btn btn-accent btn-sm">下载高清 PNG 战报</button>
+      </div>
+
+      <div class="poster-preview-wrap">
+        <canvas id="posterCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/standards.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
